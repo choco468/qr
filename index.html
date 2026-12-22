@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09090d">
+<title>QR Vault — Chia sẻ QR công khai</title>
+<style>
+:root{color-scheme:dark;--bg:#09090d;--panel:#13131b;--line:#292936;--red:#ff3048;--muted:#a6a6b5;--white:#f7f7fb}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#39111b 0,transparent 38%),var(--bg);color:var(--white);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:28px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:34px}.brand{font-size:22px;font-weight:850;letter-spacing:.5px}.brand span{color:var(--red)}.tag{font-size:12px;color:#ff9aa6;border:1px solid #71303b;padding:6px 10px;border-radius:99px}
+.hero{margin-bottom:24px}.eyebrow{color:#ff687b;text-transform:uppercase;font-size:11px;font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(30px,6vw,48px);line-height:1.08;margin:9px 0}.hero p{color:var(--muted);max-width:650px;margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:linear-gradient(145deg,#171720,#101017);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 18px 55px #0005}.panel h2{font-size:17px;margin:0 0 15px}.field{display:block;margin:12px 0}.field span{display:block;color:#c9c9d3;font-size:12px;margin-bottom:6px}.field input{width:100%;background:#09090f;border:1px solid #343443;color:white;border-radius:10px;padding:12px;font:inherit;outline:none}.field input:focus{border-color:var(--red)}
+.drop{border:1px dashed #6c3942;border-radius:14px;padding:24px 14px;text-align:center;background:#1b1016;cursor:pointer}.drop strong{display:block;font-size:15px}.drop small{color:var(--muted)}.drop input{display:none}
+.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--red);color:white;font-weight:750;cursor:pointer;font:inherit}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.secondary{background:#292936}.btn.danger{background:#55202a}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.status{font-size:13px;color:#ffc1c9;min-height:22px;margin-top:10px;overflow-wrap:anywhere}.hint{font-size:12px;color:var(--muted);margin-top:12px}.listhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:14px}.item{border:1px solid var(--line);background:#0c0c13;border-radius:13px;padding:10px;min-width:0}.item img{width:100%;height:155px;object-fit:contain;background:white;border-radius:8px}.filename{font-size:12px;color:#ddd;margin:8px 0;overflow-wrap:anywhere}.item .actions{margin-top:8px}.item .btn{font-size:12px;padding:8px 10px}.empty{color:var(--muted);padding:22px 0;text-align:center}.footer{color:#777786;font-size:12px;text-align:center;margin-top:28px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.wrap{padding:20px 13px 45px}.top{margin-bottom:26px}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">QR <span>VAULT</span></div><div class="tag">PUBLIC QR SHARING</div></header>
+<section class="hero"><div class="eyebrow">Upload · Share · Manage</div><h1>Chia sẻ QR<br><span style="color:var(--red)">công khai.</span></h1><p>Tải ảnh QR lên repository GitHub của bạn và nhận đường dẫn ảnh công khai để chia sẻ. Chỉ người có quyền GitHub phù hợp mới có thể tải lên hoặc xóa.</p></section>
+<div class="grid">
+<section class="panel">
+<h2>01 / Kết nối GitHub</h2>
+<label class="field"><span>Tên tài khoản GitHub</span><input id="owner" value="choco468" autocomplete="off"></label>
+<label class="field"><span>Tên repository</span><input id="repo" value="qr" autocomplete="off"></label>
+<label class="field"><span>Branch</span><input id="branch" value="main" autocomplete="off"></label>
+<label class="field"><span>GitHub token (Fine-grained PAT)</span><input id="token" type="password" placeholder="Dán token có quyền Contents: Read and write" autocomplete="off"></label>
+<div class="actions"><button class="btn" id="connect">Kết nối & tải danh sách</button><button class="btn secondary" id="clear">Xóa token khỏi trang</button></div>
+<div class="status" id="connectStatus" role="status"></div>
+<p class="hint">Token chỉ được giữ tạm trong bộ nhớ trang hiện tại, không lưu vào website hay localStorage. Không chia sẻ token cho bất kỳ ai. Chỉ tạo token giới hạn đúng repository này với quyền Contents: Read and write.</p>
+</section>
+<section class="panel">
+<h2>02 / Tải ảnh QR</h2>
+<label class="drop" for="file"><strong>＋ Chọn ảnh QR</strong><small>PNG, JPG, WEBP · tối đa 5 MB mỗi ảnh</small><input id="file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<label class="field"><span>Tên ảnh (không bắt buộc)</span><input id="filename" maxlength="70" placeholder="vi-du: qr-thanh-toan"></label>
+<div class="actions"><button class="btn" id="upload" disabled>Upload QR công khai</button></div>
+<div class="status" id="uploadStatus" role="status"></div>
+<p class="hint">Ảnh sẽ được lưu trong thư mục <b>qr-images</b> của repository. Link ảnh công khai có dạng raw.githubusercontent.com.</p>
+</section>
+</div>
+<section class="panel" style="margin-top:18px">
+<div class="listhead"><h2 style="margin:0">03 / Thư viện QR</h2><button class="btn secondary" id="refresh" disabled>Tải lại</button></div>
+<div class="items" id="items"><div class="empty">Kết nối GitHub để xem các ảnh QR đã tải lên.</div></div>
+</section>
+<div class="footer">QR VAULT · GitHub-powered public image hosting</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let token='', files=[], connected=false;
+const api='https://api.github.com';
+function config(){return {owner:$('owner').value.trim(),repo:$('repo').value.trim(),branch:$('branch').value.trim()||'main'}}
+function headers(){return {'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'}}
+function setStatus(id,msg){$(id).textContent=msg}
+function safeName(s){return s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'qr-image'}
+async function connect(){
+ const c=config(); token=$('token').value.trim();
+ if(!token){setStatus('connectStatus','Hãy nhập GitHub token.');return}
+ setStatus('connectStatus','Đang kiểm tra quyền truy cập…');
+ try{
+  const r=await fetch(`${api}/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}`,{headers:headers()});
+  if(!r.ok) throw new Error(r.status===401?'Token không hợp lệ.':r.status===404?'Không tìm thấy repository hoặc token không có quyền truy cập.':'GitHub trả lỗi '+r.status);
+  connected=true; $('upload').disabled=false; $('refresh').disabled=false;
+  setStatus('connectStatus','Đã kết nối repository '+c.owner+'/'+c.repo+'.');
+  await loadFiles();
+ }catch(e){connected=false;$('upload').disabled=true;$('refresh').disabled=true;setStatus('connectStatus',e.message)}
+}
+async function loadFiles(){
+ if(!connected)return;
+ const c=config(); setStatus('connectStatus','Đang tải thư viện QR…');
+ try{
+  const url=`${api}/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/qr-images?ref=${encodeURIComponent(c.branch)}`;
+  const r=await fetch(url,{headers:headers()});
+  if(r.status===404){files=[];render();setStatus('connectStatus','Đã kết nối. Thư mục qr-images sẽ được tạo khi bạn upload ảnh đầu tiên.');return}
+  if(!r.ok)throw new Error('Không tải được thư viện: '+r.status);
+  const data=await r.json(); files=Array.isArray(data)?data.filter(x=>x.type==='file'&&/\.(png|jpe?g|webp)$/i.test(x.name)):[]; render();
+  setStatus('connectStatus',`Đã tải ${files.length} ảnh QR.`);
+ }catch(e){setStatus('connectStatus',e.message)}
+}
+function rawUrl(name){const c=config();return `https://raw.githubusercontent.com/${c.owner}/${c.repo}/${encodeURIComponent(c.branch)}/qr-images/${name.split('/').map(encodeURIComponent).join('/')}`}
+function render(){
+ const root=$('items');root.innerHTML='';
+ if(!files.length){root.innerHTML='<div class="empty">Chưa có ảnh QR nào.</div>';return}
+ for(const f of files){
+  const card=document.createElement('article');card.className='item';
+  const img=document.createElement('img');img.src=rawUrl(f.name);img.alt='Ảnh QR';img.loading='lazy';
+  const name=document.createElement('div');name.className='filename';name.textContent=f.name;
+  const actions=document.createElement('div');actions.className='actions';
+  const copy=document.createElement('button');copy.className='btn secondary';copy.textContent='Sao chép link';copy.onclick=()=>navigator.clipboard.writeText(rawUrl(f.name)).then(()=>copy.textContent='Đã sao chép').catch(()=>prompt('Sao chép link này:',rawUrl(f.name)));
+  const del=document.createElement('button');del.className='btn danger';del.textContent='Xóa';del.onclick=()=>deleteFile(f);
+  actions.append(copy,del);card.append(img,name,actions);root.append(card);
+ }
+}
+async function upload(){
+ if(!connected){setStatus('uploadStatus','Hãy kết nối GitHub trước.');return}
+ const file=$('file').files[0];if(!file){setStatus('uploadStatus','Bạn chưa chọn ảnh.');return}
+ if(file.size>5*1024*1024){setStatus('uploadStatus','Ảnh vượt quá giới hạn 5 MB.');return}
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type)){setStatus('uploadStatus','Định dạng không được hỗ trợ.');return}
+ $('upload').disabled=true;setStatus('uploadStatus','Đang đọc và tải ảnh lên…');
+ try{
+  const b64=await new Promise((resolve,reject)=>{const rd=new FileReader();rd.onload=()=>resolve(rd.result.split(',')[1]);rd.onerror=reject;rd.readAsDataURL(file)});
+  const ext=file.type==='image/jpeg'?'jpg':file.type==='image/webp'?'webp':'png';
+  const base=safeName($('filename').value.trim()||file.name.replace(/\.[^.]+$/,''));const name=`${base}-${Date.now()}.${ext}`;
+  const c=config();const url=`${api}/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/qr-images/${encodeURIComponent(name)}`;
+  const r=await fetch(url,{method:'PUT',headers:headers(),body:JSON.stringify({message:'Upload public QR image: '+name,content:b64,branch:c.branch})});
+  const data=await r.json();if(!r.ok)throw new Error(data.message||'Upload thất bại: '+r.status);
+  setStatus('uploadStatus','Upload thành công: '+rawUrl(name));$('file').value='';$('filename').value='';await loadFiles();
+ }catch(e){setStatus('uploadStatus',e.message)}
+ finally{$('upload').disabled=!connected}
+}
+async function deleteFile(f){
+ if(!confirm('Xóa ảnh '+f.name+' khỏi repository?'))return;
+ const c=config();try{
+  const r=await fetch(`${api}/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/qr-images/${f.name.split('/').map(encodeURIComponent).join('/')}`,{method:'DELETE',headers:headers(),body:JSON.stringify({message:'Delete QR image: '+f.name,sha:f.sha,branch:c.branch})});
+  const d=await r.json();if(!r.ok)throw new Error(d.message||'Không thể xóa ảnh.');
+  await loadFiles();
+ }catch(e){alert(e.message)}
+}
+$('connect').onclick=connect;$('upload').onclick=upload;$('refresh').onclick=loadFiles;
+$('clear').onclick=()=>{token='';$('token').value='';connected=false;$('upload').disabled=true;$('refresh').disabled=true;files=[];render();setStatus('connectStatus','Đã xóa token khỏi bộ nhớ trang.')};
+</script>
+</body></html>
